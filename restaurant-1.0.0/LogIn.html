@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MeetMe – Sign In</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="login-page">
+
+  <div class="login-card">
+    <div class="login-logo">
+      <span class="logo-text">MEET<span class="logo-accent">ME</span></span>
+    </div>
+    <h1 class="login-title">Welcome Back</h1>
+    <p class="login-sub">Sign in to manage your personal portfolio</p>
+
+    <button id="googleSignInBtn" class="btn-google">
+      <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" />
+      Continue with Google
+    </button>
+
+    <p id="loginError" class="error-msg hidden"></p>
+  </div>
+
+  <script type="module">
+    import { auth, provider } from "./firebase-config.js";
+    import {
+      signInWithPopup,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+    // If already signed in, redirect to profile
+    // Use a small delay flag so we don't redirect on stale auth state
+    // immediately after a signOut (avoids redirect loop)
+    let authResolved = false;
+    onAuthStateChanged(auth, user => {
+      if (!authResolved) {
+        authResolved = true;
+        if (user) window.location.href = "index.html";
+      }
+    });
+
+    document.getElementById("googleSignInBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("googleSignInBtn");
+      const errEl = document.getElementById("loginError");
+      btn.disabled = true;
+      btn.textContent = "Signing in…";
+      errEl.classList.add("hidden");
+      try {
+        await signInWithPopup(auth, provider);
+        window.location.href = "index.html";
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove("hidden");
+        btn.disabled = false;
+        btn.innerHTML = `<img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" /> Continue with Google`;
+      }
+    });
+  </script>
+</body>
+</html>

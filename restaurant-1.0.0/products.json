@@ -1,0 +1,47 @@
+    {
+        "products": [
+            {
+                "id": 1,
+                "title": "Soda bạc hà",
+                "image": "./img",
+                "price": "35000 VND",
+                "description": "Thưởng thức ly soda bạc hà mát lạnh với vị the mát sảng khoái hòa cùng ga nhẹ. Hương bạc hà tươi mới giúp giải khát tức thì. Mỗi ngụm mang lại cảm giác mát lạnh và tràn đầy năng lượng. 🥤🌿"
+            },
+            {
+                "id": 2,
+                "title": "Cà phê đá",
+                "image": "./img/OrangeJuice.png",
+                "price": "30000 VND",
+                "description": "Thưởng thức ly cà phê đá đậm đà với hương thơm quyến rũ từ những hạt cà phê rang xay nguyên chất. Vị đắng nhẹ hòa cùng chút ngọt tạo nên cảm giác sảng khoái. Mỗi ngụm mang lại năng lượng và sự tỉnh táo cho ngày dài. ☕🧊"
+            },
+            {
+                "id": 3,
+                "title": "Trà sữa",
+                "image": "./img/Expresso.png",
+                "price": "40000 VND",
+                "description": "Thưởng thức ly trà sữa thơm béo với hương trà dịu nhẹ hòa quyện cùng sữa ngọt ngào. Những viên trân châu dai mềm tạo nên trải nghiệm thú vị trong từng ngụm. Mỗi lần thưởng thức đều mang lại cảm giác vui vẻ và sảng khoái. 🧋"
+            },
+            {
+                "id": 4,
+                "title": "Trà tắc",
+                "image": "./img/Spaghetti.png",
+                "price": "35000 VND",
+                "description": "Thưởng thức ly trà tắc mát lạnh với vị chua thanh của tắc hòa cùng vị trà dịu nhẹ. Hương thơm tươi mát mang lại cảm giác sảng khoái tức thì. Mỗi ngụm đều giúp giải khát và tiếp thêm năng lượng cho ngày nóng. 🍹"
+            },
+            {
+                "id": 5,
+                "title": "Nước chanh",
+                "image": "./img/BBQ.png",
+                "price": "25000 VND",
+                "description": "Thưởng thức ly nước chanh mát lạnh với vị chua thanh sảng khoái hòa cùng chút ngọt dịu. Hương vị tươi mới giúp giải khát nhanh chóng. Mỗi ngụm mang lại cảm giác tỉnh táo và tràn đầy năng lượng. 🍋"
+            },
+            {
+                "id": 6,
+                "title": "Hồng Trà",
+                "image": "./img/Pancake.png",
+                "price": "45000 VND",
+                "description": "Thưởng thức ly hồng trà thơm dịu với hương trà đậm đà và hậu vị ngọt nhẹ. Màu sắc hấp dẫn cùng hương thơm tinh tế mang lại cảm giác thư giãn. Mỗi ngụm đều giúp bạn tỉnh táo và tận hưởng trọn vẹn khoảnh khắc. 🍵"
+            }
+            
+        ]
+    }

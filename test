@@ -1,0 +1,115 @@
+<!-- Blog Card 1 -->
+              <div class="card card-border shadow-none">
+                <figure>
+                  <img src="./assets/img/SodaBacHa.png" alt="hamburger" />
+                </figure>
+                <div class="card-body gap-3">
+                  <h5 class="card-title text-xl">Soda bạc hà</h5>
+                  <h6>Price: 35000 VND</h6>
+                  <p class="mb-5">Thưởng thức ly soda bạc hà mát lạnh với vị the mát sảng khoái hòa cùng ga nhẹ. Hương
+                    bạc hà tươi mới giúp giải khát tức thì. Mỗi ngụm mang lại cảm giác mát lạnh và tràn đầy năng lượng.
+                    🥤🌿</p>
+                  <div class="card-actions">
+                    <a href="Soda.html" class="btn btn-primary btn-gradient">
+                      Xem chi tiết
+                      <span class="icon-[tabler--arrow-right] size-5 rtl:rotate-180"></span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+              <!-- Blog Card 2 -->
+              <div class="card card-border shadow-none">
+                <figure>
+                  <img src="./assets/img/CaPhe.png" alt="Delivery Service" />
+                </figure>
+                <div class="card-body gap-3">
+                  <h5 class="card-title text-xl">Cà phê đá</h5>
+                  <h6>Price: 30000 VND</h6>
+                  <p class="mb-5">Thưởng thức ly cà phê đá đậm đà với hương thơm quyến rũ từ những hạt cà phê rang xay
+                    nguyên chất. Vị đắng nhẹ hòa cùng chút ngọt tạo nên cảm giác sảng khoái. Mỗi ngụm mang lại năng
+                    lượng và sự tỉnh táo cho ngày dài. ☕🧊</p>
+                  <div class="card-actions">
+                    <a href="CaPheDa.html" class="btn btn-primary btn-gradient">
+                      Xem chi tiết
+                      <span class="icon-[tabler--arrow-right] size-5 rtl:rotate-180"></span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+              <!-- Blog Card 3 -->
+              <div class="card card-border shadow-none">
+                <figure>
+                  <img src="assets/img/TraSua.png" alt="Cafeteria" />
+                </figure>
+                <div class="card-body gap-3">
+
+                  <h5 class="card-title text-xl">Trà sữa</h5>
+                  <h6>Price: 40000 VND</h6>
+                  <p class="mb-5">Thưởng thức ly trà sữa thơm béo với hương trà dịu nhẹ hòa quyện cùng sữa ngọt ngào.
+                    Những viên trân châu dai mềm tạo nên trải nghiệm thú vị trong từng ngụm. Mỗi lần thưởng thức đều
+                    mang lại cảm giác vui vẻ và sảng khoái. 🧋</p>
+                  <div class="card-actions">
+                    <a href="TraSua.html" class="btn btn-primary btn-gradient">
+                      Xem chi tiết
+                      <span class="icon-[tabler--arrow-right] size-5 rtl:rotate-180"></span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+              <!-- Blog Card 4 -->
+              <div class="card card-border shadow-none">
+                <figure>
+                  <img src="assets/img/TraTac.png" alt="Cafeteria" />
+                </figure>
+                <div class="card-body gap-3">
+                  <h5 class="card-title text-xl">Trà tắc</h5>
+                  <h6>Price: 35000 VND</h6>
+                  <p class="mb-5">Thưởng thức ly trà tắc mát lạnh với vị chua thanh của tắc hòa cùng vị trà dịu nhẹ.
+                    Hương thơm tươi mát mang lại cảm giác sảng khoái tức thì. Mỗi ngụm đều giúp giải khát và tiếp thêm
+                    năng lượng cho ngày nóng. 🍹</p>
+                  <div class="card-actions">
+                    <a href="TraTac.html" class="btn btn-primary btn-gradient">
+                      Xem chi tiết
+                      <span class="icon-[tabler--arrow-right] size-5 rtl:rotate-180"></span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+              <!-- Blog Card 5 -->
+              <div class="card card-border shadow-none">
+                <figure>
+                  <img src="assets/img/NuocChanh.png" alt="Cafeteria" />
+                </figure>
+                <div class="card-body gap-3">
+                  <h5 class="card-title text-xl">Nước chanh</h5>
+                  <h6>Price: 25000 VND</h6>
+                  <p class="mb-5">Thưởng thức ly nước chanh mát lạnh với vị chua thanh sảng khoái hòa cùng chút ngọt
+                    dịu. Hương vị tươi mới giúp giải khát nhanh chóng. Mỗi ngụm mang lại cảm giác tỉnh táo và tràn đầy
+                    năng lượng. 🍋</p>
+                  <div class="card-actions">
+                    <a href="NuocChanh.html" class="btn btn-primary btn-gradient">
+                      Xem chi tiết
+                      <span class="icon-[tabler--arrow-right] size-5 rtl:rotate-180"></span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+              <!-- Blog Card 6 -->
+              <div class="card card-border shadow-none">
+                <figure>
+                  <img src="assets/img/HongTra.png" alt="Cafeteria" />
+                </figure>
+                <div class="card-body gap-3">
+                  <h5 class="card-title text-xl">Hồng trà</h5>
+                  <h6>Price: 45000 VND</h6>
+                  <p class="mb-5">Thưởng thức ly hồng trà thơm dịu với hương trà đậm đà và hậu vị ngọt nhẹ. Màu sắc hấp
+                    dẫn cùng hương thơm tinh tế mang lại cảm giác thư giãn. Mỗi ngụm đều giúp bạn tỉnh táo và tận hưởng
+                    trọn vẹn khoảnh khắc. 🍵</p>
+                  <div class="card-actions">
+                    <a href="HongTra.html" class="btn btn-primary btn-gradient">
+                      Xem chi tiết
+                      <span class="icon-[tabler--arrow-right] size-5 rtl:rotate-180"></span>
+                    </a>
+                  </div>
+                </div>
+              </div>
