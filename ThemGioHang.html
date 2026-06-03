@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DrinkDeliver – Đặt hàng</title>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Quicksand',sans-serif;background:#e8f5e9;padding:20px;text-align:center;min-height:100vh}
+    .back-btn{position:fixed;top:20px;left:20px;background:white;color:#2e7d32;border:2px solid #2e7d32;padding:10px 20px;border-radius:25px;font-weight:bold;cursor:pointer;font-size:14px;text-decoration:none;z-index:1000;box-shadow:0 2px 8px rgba(0,0,0,.1);transition:.2s}
+    .back-btn:hover{background:#2e7d32;color:white}
+    h1{color:#2e7d32;font-size:28px;margin:60px 0 6px}
+    .subtitle{color:#81c784;font-size:14px;margin-bottom:20px}
+    .toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#43a047;color:white;padding:14px 28px;border-radius:30px;font-weight:bold;font-size:16px;z-index:9999;display:none;box-shadow:0 5px 20px rgba(0,0,0,.3)}
+    .toast.red{background:#e74c3c}
+
+    /* ── MENU GRID ── */
+    .menu{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;max-width:640px;margin:0 auto 24px}
+    .card{background:white;border-radius:20px;padding:14px 10px;box-shadow:0 4px 8px rgba(0,0,0,.1);cursor:pointer;transition:.2s;border:2px solid transparent}
+    .card:hover{background:#f1f8e9;transform:scale(1.03);border-color:#a5d6a7}
+    .card img{width:80px;height:80px;border-radius:50%;object-fit:cover;margin-bottom:6px}
+    .card-icon{width:80px;height:80px;border-radius:50%;background:#e8f5e9;display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 6px}
+    .card p{margin:4px 0;font-weight:700;color:#33691e;font-size:14px}
+    .card small{color:#558b2f;font-size:12px}
+    .card .cat-badge{display:inline-block;background:#e8f5e9;color:#2e7d32;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;margin-bottom:4px}
+    .add-btn{background:#66bb6a;color:white;border:none;padding:7px 16px;border-radius:20px;font-weight:700;cursor:pointer;margin-top:6px;font-size:12px;transition:.2s}
+    .add-btn:hover{background:#43a047}
+
+    /* ── SKELETON ── */
+    .skeleton{background:#e0e0e0;border-radius:12px;animation:pulse 1.2s infinite}
+    .sk-img{width:80px;height:80px;border-radius:50%;margin:0 auto 8px}
+    .sk-line{height:12px;margin:6px auto}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+    /* ── CART ── */
+    .cart-box{background:white;border-radius:20px;padding:20px;max-width:500px;margin:0 auto 20px;box-shadow:0 4px 10px rgba(0,0,0,.08)}
+    .cart-box h2{color:#2e7d32;margin-bottom:15px}
+    .cart-item{display:flex;justify-content:space-between;padding:8px 12px;background:#f1f8e9;border-radius:15px;margin:6px 0;align-items:center;font-size:14px}
+    .cart-item img{width:32px;height:32px;border-radius:50%;object-fit:cover;margin-right:8px;vertical-align:middle}
+    .cart-item button{background:none;border:none;color:#e74c3c;font-size:18px;cursor:pointer;padding:0 4px}
+    .qty-ctrl{display:flex;align-items:center;gap:6px}
+    .qty-btn{background:#e8f5e9;border:none;border-radius:50%;width:22px;height:22px;font-size:14px;cursor:pointer;font-weight:700;color:#2e7d32;line-height:1}
+    .qty-num{font-weight:700;min-width:18px;text-align:center}
+    .total{font-size:20px;font-weight:bold;color:#2e7d32;margin:15px 0}
+    .bottom-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+    .btn{padding:10px 22px;border:none;border-radius:25px;font-weight:bold;cursor:pointer;font-size:14px;font-family:'Quicksand',sans-serif}
+    .btn-clear{background:#bdc3c7;color:#2c3e50}
+    .btn-pay{background:#43a047;color:white}
+    .btn-pay:disabled{background:#a5d6a7;cursor:not-allowed}
+
+    /* ── HISTORY ── */
+    .history-box{background:white;border-radius:20px;padding:20px;max-width:500px;margin:0 auto 40px;box-shadow:0 4px 10px rgba(0,0,0,.08);text-align:left}
+    .history-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+    .history-header h2{color:#2e7d32;margin:0;font-size:18px}
+    .btn-refresh{background:#e8f5e9;color:#2e7d32;border:2px solid #a5d6a7;padding:6px 14px;border-radius:20px;font-weight:bold;cursor:pointer;font-size:13px;transition:.2s;font-family:'Quicksand',sans-serif}
+    .btn-refresh:hover{background:#c8e6c9}
+    .btn-refresh:disabled{opacity:.5;cursor:not-allowed}
+    .history-empty,.history-loading{text-align:center;color:#aaa;padding:20px 0;font-size:15px}
+    .history-stats{display:flex;gap:10px;margin-bottom:15px}
+    .stat-pill{flex:1;background:#f1f8e9;border-radius:12px;padding:10px;text-align:center}
+    .stat-num{font-size:18px;font-weight:bold;color:#2e7d32}
+    .stat-label{font-size:11px;color:#888;margin-top:2px}
+    .order-card{border:1.5px solid #c8e6c9;border-radius:16px;margin-bottom:12px;overflow:hidden;transition:.2s}
+    .order-card:hover{border-color:#66bb6a}
+    .order-head{display:flex;justify-content:space-between;align-items:center;padding:12px 15px;background:#f1f8e9;cursor:pointer;user-select:none}
+    .order-time{font-size:13px;color:#558b2f;font-weight:600}
+    .order-summary{font-size:12px;color:#888}
+    .order-total-badge{background:#43a047;color:white;padding:5px 12px;border-radius:20px;font-weight:bold;font-size:13px;white-space:nowrap}
+    .order-chevron{font-size:12px;color:#81c784;margin-left:8px;transition:transform .2s;display:inline-block}
+    .order-chevron.open{transform:rotate(180deg)}
+    .order-body{display:none;padding:12px 15px;border-top:1px solid #e8f5e9}
+    .order-body.open{display:block}
+    .order-item-row{display:flex;justify-content:space-between;padding:5px 0;font-size:14px;border-bottom:1px dashed #e8f5e9}
+    .order-item-row:last-child{border:none}
+    .order-item-name{color:#33691e;font-weight:600}
+    .order-item-qty{color:#888;font-size:12px;margin-left:6px}
+    .order-item-price{color:#43a047;font-weight:bold}
+    .order-id{font-size:11px;color:#bbb;margin-top:8px;font-style:italic}
+
+    .empty-state{text-align:center;padding:30px 0;color:#aaa}
+    .empty-state .e-icon{font-size:40px;margin-bottom:8px}
+
+    @media(max-width:450px){.menu{grid-template-columns:repeat(2,1fr)}}
+  </style>
+</head>
+<body>
+
+<a href="index.html" class="back-btn">← Quay lại</a>
+<div class="toast" id="toast"></div>
+
+<h1>🥤 DrinkDeliver</h1>
+<p class="subtitle">Chọn đồ uống yêu thích của bạn</p>
+
+<!-- MENU -->
+<div class="menu" id="menu">
+  <!-- skeleton -->
+  <div class="card"><div class="skeleton sk-img"></div><div class="skeleton sk-line" style="width:60%"></div><div class="skeleton sk-line" style="width:40%"></div></div>
+  <div class="card"><div class="skeleton sk-img"></div><div class="skeleton sk-line" style="width:60%"></div><div class="skeleton sk-line" style="width:40%"></div></div>
+  <div class="card"><div class="skeleton sk-img"></div><div class="skeleton sk-line" style="width:60%"></div><div class="skeleton sk-line" style="width:40%"></div></div>
+</div>
+
+<!-- CART -->
+<div class="cart-box">
+  <h2>🛒 Giỏ hàng của bạn</h2>
+  <div id="cart-list"><p style="color:#aaa">Chọn đồ uống bên trên nhé!</p></div>
+  <div class="total" id="total">Tổng: 0đ</div>
+  <div class="bottom-btns">
+    <button class="btn btn-clear" id="clearBtn">🗑 Xóa giỏ</button>
+    <button class="btn btn-pay" id="checkoutBtn">💳 Thanh toán & lưu</button>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div class="history-box">
+  <div class="history-header">
+    <h2>📋 Lịch sử đơn hàng</h2>
+    <button class="btn-refresh" id="refreshBtn">↻ Tải lại</button>
+  </div>
+  <div class="history-stats" id="historyStats" style="display:none">
+    <div class="stat-pill"><div class="stat-num" id="statCount">0</div><div class="stat-label">Đơn hàng</div></div>
+    <div class="stat-pill"><div class="stat-num" id="statTotal">0đ</div><div class="stat-label">Tổng chi tiêu</div></div>
+    <div class="stat-pill"><div class="stat-num" id="statAvg">0đ</div><div class="stat-label">Trung bình/đơn</div></div>
+  </div>
+  <div id="historyList"><div class="history-loading">⏳ Đang tải lịch sử...</div></div>
+</div>
+
+<!-- Firebase compat SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+
+<script>
+/* ═══════════════════════════════
+   FIREBASE CONFIG
+═══════════════════════════════ */
+if (!firebase.apps.length) {
+  firebase.initializeApp({
+    apiKey:            "AIzaSyDr3bAi5rti1YeVJvcB394bU7024itxZcA",
+    authDomain:        "spckmindx-a1852.firebaseapp.com",
+    projectId:         "spckmindx-a1852",
+    storageBucket:     "spckmindx-a1852.firebasestorage.app",
+    messagingSenderId: "659733974298",
+    appId:             "1:659733974298:web:fc429f64de7bb3c2ad30a3"
+  });
+}
+var db = firebase.firestore();
+
+/* ═══════════════════════════════
+   STATE
+═══════════════════════════════ */
+var drinks = [];   // load từ Firestore
+var cart   = [];
+
+/* ═══════════════════════════════
+   TOAST
+═══════════════════════════════ */
+function showToast(msg, isError) {
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className   = "toast" + (isError ? " red" : "");
+  t.style.display = "block";
+  clearTimeout(t._timer);
+  t._timer = setTimeout(function(){ t.style.display="none"; }, 4000);
+}
+
+/* ═══════════════════════════════
+   ICON FALLBACK
+═══════════════════════════════ */
+var catIcon = {"Trà":"🍵","Cà phê":"☕","Nước ép":"🍊","Soda":"🫧","Sinh tố":"🥤","Khác":"🧃"};
+
+/* ═══════════════════════════════
+   LOAD PRODUCTS FROM FIRESTORE
+═══════════════════════════════ */
+function loadMenu() {
+  db.collection("products").get()
+    .then(function(snap) {
+      drinks = [];
+      snap.forEach(function(doc) {
+        var d = doc.data();
+        if (d.status !== "hidden") {
+          drinks.push({ id: doc.id, name: d.name, price: Number(d.price)||0, image: d.imageUrl||"", category: d.category||"Khác" });
+        }
+      });
+
+      var menuDiv = document.getElementById("menu");
+
+      if (drinks.length === 0) {
+        menuDiv.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="e-icon">🥤</div><p>Chưa có sản phẩm nào.<br>Vui lòng thêm trong trang Admin.</p></div>';
+        return;
+      }
+
+      var html = "";
+      drinks.forEach(function(drink, i) {
+        var imgHtml = drink.image
+          ? '<img src="'+drink.image+'" alt="'+drink.name+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">'
+            + '<div class="card-icon" style="display:none">'+(catIcon[drink.category]||"🥤")+'</div>'
+          : '<div class="card-icon">'+(catIcon[drink.category]||"🥤")+'</div>';
+
+        html += '<div class="card" data-index="'+i+'">'
+          + imgHtml
+          + '<span class="cat-badge">'+drink.category+'</span>'
+          + '<p>'+drink.name+'</p>'
+          + '<small>'+drink.price.toLocaleString("vi-VN")+'đ</small><br>'
+          + '<button class="add-btn">+ Thêm</button>'
+          + '</div>';
+      });
+
+      menuDiv.innerHTML = html;
+
+      // Bind events
+      menuDiv.querySelectorAll(".card").forEach(function(card) {
+        var idx = parseInt(card.dataset.index);
+        card.querySelector(".add-btn").addEventListener("click", function(e){ e.stopPropagation(); addDrink(idx); });
+        card.addEventListener("click", function(){ addDrink(idx); });
+      });
+    })
+    .catch(function(err) {
+      document.getElementById("menu").innerHTML = '<div class="empty-state" style="grid-column:1/-1"><p>❌ Lỗi tải sản phẩm: '+err.message+'</p></div>';
+    });
+}
+
+/* ═══════════════════════════════
+   CART LOGIC
+═══════════════════════════════ */
+function addDrink(index) {
+  var drink = drinks[index];
+  var found = cart.find(function(item){ return item.name === drink.name; });
+  if (found) { found.qty += 1; }
+  else { cart.push({ name: drink.name, price: drink.price, image: drink.image, qty: 1 }); }
+  updateCart();
+}
+
+function changeQty(index, delta) {
+  cart[index].qty += delta;
+  if (cart[index].qty <= 0) cart.splice(index, 1);
+  updateCart();
+}
+
+function removeDrink(index) {
+  cart.splice(index, 1);
+  updateCart();
+}
+
+function updateCart() {
+  var cartDiv  = document.getElementById("cart-list");
+  var totalDiv = document.getElementById("total");
+
+  if (cart.length === 0) {
+    cartDiv.innerHTML = '<p style="color:#aaa">🛒 Giỏ hàng trống, chọn đồ uống đi nào!</p>';
+    totalDiv.textContent = "Tổng: 0đ";
+    return;
+  }
+
+  var total = 0;
+  var html  = "";
+  cart.forEach(function(item, i) {
+    var money = item.price * item.qty;
+    total += money;
+    var imgHtml = item.image ? '<img src="'+item.image+'" alt="'+item.name+'">' : '';
+    html += '<div class="cart-item">'
+      + '<span>'+imgHtml+' <strong>'+item.name+'</strong></span>'
+      + '<span style="display:flex;align-items:center;gap:8px">'
+      + '<div class="qty-ctrl">'
+      + '<button class="qty-btn" data-i="'+i+'" data-d="-1">−</button>'
+      + '<span class="qty-num">'+item.qty+'</span>'
+      + '<button class="qty-btn" data-i="'+i+'" data-d="1">+</button>'
+      + '</div>'
+      + '<strong>'+money.toLocaleString("vi-VN")+'đ</strong>'
+      + '<button class="remove-btn" data-index="'+i+'">✕</button>'
+      + '</span></div>';
+  });
+
+  cartDiv.innerHTML = html;
+  totalDiv.textContent = "Tổng: " + total.toLocaleString("vi-VN") + "đ";
+
+  cartDiv.querySelectorAll(".qty-btn").forEach(function(btn) {
+    btn.addEventListener("click", function(){ changeQty(parseInt(this.dataset.i), parseInt(this.dataset.d)); });
+  });
+  cartDiv.querySelectorAll(".remove-btn").forEach(function(btn) {
+    btn.addEventListener("click", function(){ removeDrink(parseInt(this.dataset.index)); });
+  });
+}
+
+function getTotal() {
+  return cart.reduce(function(s,i){ return s + i.price * i.qty; }, 0);
+}
+
+/* ═══════════════════════════════
+   SAVE ORDER
+═══════════════════════════════ */
+function saveOrder() {
+  var total = getTotal();
+  var items = cart.map(function(item){ return { name: item.name, price: item.price, qty: item.qty }; });
+  return db.collection("lichSuDonHang").add({
+    items:    items,
+    total:    total,
+    soMon:    items.length,
+    thoiGian: new Date().toLocaleString("vi-VN"),
+    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+  }).then(function(docRef) {
+    return { success: true, id: docRef.id };
+  }).catch(function(err) {
+    return { success: false, error: err.message };
+  });
+}
+
+/* ═══════════════════════════════
+   HISTORY
+═══════════════════════════════ */
+function loadHistory() {
+  var historyList  = document.getElementById("historyList");
+  var refreshBtn   = document.getElementById("refreshBtn");
+  var historyStats = document.getElementById("historyStats");
+
+  refreshBtn.disabled    = true;
+  refreshBtn.textContent = "⏳ Đang tải...";
+  historyList.innerHTML  = '<div class="history-loading">⏳ Đang tải lịch sử...</div>';
+
+  db.collection("lichSuDonHang").orderBy("timestamp","desc").get()
+    .then(function(snapshot) {
+      if (snapshot.empty) {
+        historyList.innerHTML = '<div class="history-empty">Chưa có đơn hàng nào!</div>';
+        historyStats.style.display = "none";
+        return;
+      }
+
+      var orders = [];
+      snapshot.forEach(function(doc){ orders.push({ id: doc.id, ...doc.data() }); });
+
+      var totalSpend = orders.reduce(function(s,o){ return s+(o.total||0); }, 0);
+      var avgSpend   = Math.round(totalSpend / orders.length);
+      document.getElementById("statCount").textContent = orders.length;
+      document.getElementById("statTotal").textContent = totalSpend.toLocaleString("vi-VN") + "đ";
+      document.getElementById("statAvg").textContent   = avgSpend.toLocaleString("vi-VN") + "đ";
+      historyStats.style.display = "flex";
+
+      var html = "";
+      orders.forEach(function(order, idx) {
+        var itemCount = order.items ? order.items.reduce(function(s,i){return s+i.qty;},0) : 0;
+        var itemRows  = order.items ? order.items.map(function(item){
+          return '<div class="order-item-row">'
+            + '<span><span class="order-item-name">'+item.name+'</span>'
+            + '<span class="order-item-qty">x'+item.qty+'</span></span>'
+            + '<span class="order-item-price">'+((item.price||0)*item.qty).toLocaleString("vi-VN")+'đ</span>'
+            + '</div>';
+        }).join("") : '<p style="color:#aaa;font-size:13px">Không có dữ liệu</p>';
+
+        html += '<div class="order-card">'
+          + '<div class="order-head" onclick="toggleOrder(\'body-'+idx+'\',\'chev-'+idx+'\')">'
+          + '<div><div class="order-time">🕐 '+(order.thoiGian||"—")+'</div>'
+          + '<div class="order-summary">'+itemCount+' món</div></div>'
+          + '<div style="display:flex;align-items:center;gap:6px">'
+          + '<span class="order-total-badge">'+((order.total||0).toLocaleString("vi-VN"))+'đ</span>'
+          + '<span class="order-chevron" id="chev-'+idx+'">▼</span>'
+          + '</div></div>'
+          + '<div class="order-body" id="body-'+idx+'">'
+          + itemRows
+          + '<div class="order-id">ID: '+order.id+'</div>'
+          + '</div></div>';
+      });
+
+      historyList.innerHTML = html;
+    })
+    .catch(function(err) {
+      // Fallback nếu thiếu index
+      db.collection("lichSuDonHang").get().then(function(snapshot){
+        if(snapshot.empty){ historyList.innerHTML='<div class="history-empty">Chưa có đơn hàng nào!</div>'; return; }
+        historyList.innerHTML='<div class="history-empty">⚠️ Cần tạo Firestore Index cho orderBy.<br>Xem Console (F12) để lấy link tạo.</div>';
+        console.error("Cần tạo index:", err.message);
+      });
+    })
+    .finally(function() {
+      refreshBtn.disabled    = false;
+      refreshBtn.textContent = "↻ Tải lại";
+    });
+}
+
+function toggleOrder(bodyId, chevId) {
+  var body = document.getElementById(bodyId);
+  var chev = document.getElementById(chevId);
+  if (body.classList.contains("open")) { body.classList.remove("open"); chev.classList.remove("open"); }
+  else { body.classList.add("open"); chev.classList.add("open"); }
+}
+
+/* ═══════════════════════════════
+   BUTTON EVENTS
+═══════════════════════════════ */
+document.getElementById("clearBtn").addEventListener("click", function() {
+  if (cart.length === 0) { showToast("Giỏ hàng đang trống!"); return; }
+  cart = [];
+  updateCart();
+  showToast("Đã xóa giỏ hàng!");
+});
+
+document.getElementById("checkoutBtn").addEventListener("click", function() {
+  if (cart.length === 0) { showToast("Bạn chưa chọn món nào!", true); return; }
+  var btn = this;
+  btn.disabled    = true;
+  btn.textContent = "⏳ Đang lưu...";
+  var total = getTotal();
+
+  saveOrder().then(function(result) {
+    btn.disabled    = false;
+    btn.textContent = "💳 Thanh toán & lưu";
+    if (result.success) {
+      showToast("🎉 Đặt hàng thành công! Tổng: " + total.toLocaleString("vi-VN") + "đ");
+      cart = [];
+      updateCart();
+      loadHistory();
+    } else {
+      showToast("❌ Lỗi: " + result.error, true);
+    }
+  });
+});
+
+document.getElementById("refreshBtn").addEventListener("click", loadHistory);
+
+/* ═══════════════════════════════
+   INIT
+═══════════════════════════════ */
+loadMenu();
+loadHistory();
+</script>
+</body>
+</html>

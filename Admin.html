@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin – DrinkDeliver</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="assets/dist/css/output.css"/>
+  <style>
+    body{font-family:'Inter',sans-serif}
+    .sidebar{width:220px;min-height:100vh;background:oklch(var(--b2));border-right:1px solid oklch(var(--b3));position:fixed;top:0;left:0;z-index:40;display:flex;flex-direction:column;transition:transform .25s}
+    .main-wrap{margin-left:220px;min-height:100vh}
+    @media(max-width:1023px){.main-wrap{margin-left:0}.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}}
+    .nav-link{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:10px;font-size:13px;font-weight:500;color:oklch(var(--bc)/.65);text-decoration:none;transition:.15s}
+    .nav-link:hover{background:oklch(var(--b3));color:oklch(var(--bc))}
+    .nav-link.active{background:oklch(var(--p)/.12);color:oklch(var(--p));font-weight:600}
+    .prod-thumb{width:44px;height:44px;border-radius:8px;object-fit:cover;background:oklch(var(--b2));display:block}
+    #img-preview{display:none;width:72px;height:72px;border-radius:10px;object-fit:cover;border:2px solid oklch(var(--b3));margin-top:8px}
+    #img-preview.show{display:block}
+    #upload-progress{display:none}
+    #toast{position:fixed;bottom:24px;right:24px;z-index:9999;display:none;min-width:260px}
+    .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:35}
+    .overlay.open{display:block}
+    .field-tip{font-size:11px;color:oklch(var(--bc)/.40);margin-top:4px;line-height:1.5}
+    /* Cloudinary config box */
+    .cloud-cfg{background:#fffbeb;border:1.5px solid #fbbf24;border-radius:14px;padding:14px 16px;margin-bottom:16px}
+    .cloud-cfg.ok{background:#f0fdf4;border-color:#86efac}
+    .cloud-cfg .cfg-title{font-size:12px;font-weight:700;color:#92400e;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+    .cloud-cfg.ok .cfg-title{color:#166534}
+    .cloud-cfg input{width:100%;background:white;border:1px solid #e5e7eb;border-radius:8px;padding:7px 10px;font-size:12px;margin-bottom:8px;font-family:'Inter',sans-serif}
+    .cloud-cfg input:last-of-type{margin-bottom:0}
+    .cloud-cfg button{margin-top:8px;width:100%;padding:7px;border:none;border-radius:8px;background:#2e7d32;color:white;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif}
+  </style>
+</head>
+<body class="bg-base-200">
+
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar p-4" id="sidebar">
+  <a href="index.html" class="flex items-center gap-2 px-2 py-3 mb-4">
+    <span class="bg-primary text-primary-content rounded-lg w-7 h-7 flex items-center justify-center text-sm font-bold">D</span>
+    <span class="font-bold text-sm">DrinkDeliver</span>
+    <span class="badge badge-primary badge-xs ms-auto">Admin</span>
+  </a>
+  <p class="text-xs font-semibold text-base-content/40 uppercase tracking-widest px-2 mb-2">Quản lý</p>
+  <nav class="flex flex-col gap-1">
+    <a href="admin.html"        class="nav-link active">📦 Sản phẩm</a>
+    <a href="admin_order.html"  class="nav-link">🧾 Đơn hàng</a>
+    <a href="admin_review.html" class="nav-link">⭐ Đánh giá</a>
+  </nav>
+  <p class="text-xs font-semibold text-base-content/40 uppercase tracking-widest px-2 mt-5 mb-2">Hệ thống</p>
+  <nav class="flex flex-col gap-1">
+    <a href="#" class="nav-link">👥 Người dùng</a>
+    <a href="#" class="nav-link">⚙️ Cài đặt</a>
+  </nav>
+  <div class="flex-1"></div>
+  <a href="index.html" class="nav-link mt-2">🏠 Về trang chủ</a>
+</aside>
+
+<!-- MAIN -->
+<div class="main-wrap flex flex-col">
+  <header class="bg-base-100 border-b border-base-content/10 sticky top-0 z-30 flex items-center gap-3 px-4 h-14">
+    <button class="btn btn-ghost btn-square btn-sm lg:hidden" onclick="openSidebar()">☰</button>
+    <span class="font-semibold text-sm">Quản lý sản phẩm</span>
+    <div class="ms-auto flex gap-2">
+      <span class="badge badge-soft badge-success text-xs hidden sm:flex"><span id="stat-active">0</span> đang bán</span>
+      <span class="badge badge-soft badge-error   text-xs hidden sm:flex"><span id="stat-hidden">0</span> tạm ẩn</span>
+    </div>
+  </header>
+
+  <main class="flex-1 p-4 sm:p-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+
+      <!-- ── FORM ── -->
+      <div class="lg:col-span-1">
+
+        <!-- ☁️ CLOUDINARY CONFIG -->
+        <div class="cloud-cfg" id="cloudBox">
+          <div class="cfg-title">☁️ Cấu hình Cloudinary (cần để upload ảnh)</div>
+          <input type="text" id="cfg-cloud" placeholder="Cloud Name (VD: dxyz123abc)" autocomplete="off"/>
+          <input type="text" id="cfg-preset" placeholder="Upload Preset (unsigned)" autocomplete="off"/>
+          <button onclick="saveCloudConfig()">💾 Lưu cấu hình</button>
+        </div>
+
+        <div class="card bg-base-100 shadow-sm border border-base-content/8">
+          <div class="card-body gap-4 p-5">
+
+            <div class="flex items-center justify-between">
+              <h2 class="font-bold text-sm" id="form-title">Thêm sản phẩm mới</h2>
+              <span class="badge badge-success badge-soft badge-xs" id="form-badge">Mới</span>
+            </div>
+
+            <!-- Tên -->
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-base-content/50 uppercase">Tên sản phẩm *</label>
+              <input type="text" id="f_name" placeholder="VD: Trà Tắc Mật Ong"
+                class="input input-sm w-full bg-base-200 border-base-content/15"/>
+            </div>
+
+            <!-- Giá + Danh mục -->
+            <div class="grid grid-cols-2 gap-3">
+              <div class="space-y-1">
+                <label class="text-xs font-semibold text-base-content/50 uppercase">Giá (đ) *</label>
+                <input type="number" id="f_price" placeholder="35000" min="0"
+                  class="input input-sm w-full bg-base-200 border-base-content/15"/>
+              </div>
+              <div class="space-y-1">
+                <label class="text-xs font-semibold text-base-content/50 uppercase">Danh mục</label>
+                <select id="f_cat" class="select select-sm w-full bg-base-200 border-base-content/15">
+                  <option value="Trà">🍵 Trà</option>
+                  <option value="Cà phê">☕ Cà phê</option>
+                  <option value="Nước ép">🍊 Nước ép</option>
+                  <option value="Soda">🫧 Soda</option>
+                  <option value="Sinh tố">🥤 Sinh tố</option>
+                  <option value="Khác">📦 Khác</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Mô tả -->
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-base-content/50 uppercase">Mô tả</label>
+              <textarea id="f_desc" rows="2" placeholder="Mô tả ngắn..."
+                class="textarea textarea-sm w-full bg-base-200 border-base-content/15 resize-none"></textarea>
+            </div>
+
+            <!-- Thành phần -->
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-base-content/50 uppercase">🧪 Thành phần</label>
+              <textarea id="f_ingredients" rows="4"
+                placeholder="Mỗi dòng = 1 nguyên liệu&#10;VD:&#10;🍵 Lá trà tươi&#10;💧 Nước tinh khiết&#10;🧊 Đá viên"
+                class="textarea textarea-sm w-full bg-base-200 border-base-content/15 resize-none font-mono text-xs"></textarea>
+              <p class="field-tip">Mỗi dòng 1 nguyên liệu. Thêm emoji đầu dòng tuỳ ý.</p>
+            </div>
+
+            <!-- Nổi bật -->
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-base-content/50 uppercase">✨ Điều khiến nó nổi bật</label>
+              <textarea id="f_highlights" rows="4"
+                placeholder="Mỗi dòng = 1 điểm&#10;VD:&#10;Hương vị thanh mát&#10;Không chứa chất bảo quản"
+                class="textarea textarea-sm w-full bg-base-200 border-base-content/15 resize-none font-mono text-xs"></textarea>
+              <p class="field-tip">Mỗi dòng 1 điểm nổi bật.</p>
+            </div>
+
+            <!-- ── HÌNH ẢNH ── -->
+            <div class="space-y-2">
+              <label class="text-xs font-semibold text-base-content/50 uppercase">Hình ảnh</label>
+
+              <!-- Upload file -->
+              <label for="f_file"
+                class="flex flex-col items-center gap-1 border-2 border-dashed border-base-content/20 rounded-xl p-4 cursor-pointer hover:border-primary hover:bg-primary/5 transition-colors bg-base-200">
+                <span class="text-2xl">📷</span>
+                <span class="text-xs font-medium text-base-content/60">Bấm hoặc kéo thả ảnh lên Cloudinary</span>
+                <span class="text-xs text-base-content/40">JPG, PNG · tối đa 5MB</span>
+                <input type="file" id="f_file" accept="image/*" class="hidden"/>
+              </label>
+
+              <img id="img-preview" src="" alt="preview"/>
+
+              <div id="upload-progress" class="space-y-1">
+                <div class="flex justify-between text-xs text-base-content/50">
+                  <span id="prog-label">Đang upload...</span><span id="prog-pct">0%</span>
+                </div>
+                <progress class="progress progress-primary w-full h-1" id="prog-bar" value="0" max="100"></progress>
+              </div>
+
+              <!-- Hoặc paste URL -->
+              <div class="flex items-center gap-2">
+                <div class="flex-1 h-px bg-base-content/10"></div>
+                <span class="text-xs text-base-content/30">hoặc paste URL thẳng</span>
+                <div class="flex-1 h-px bg-base-content/10"></div>
+              </div>
+
+              <!-- ✅ URL input — onchange + onblur đảm bảo luôn cập nhật -->
+              <input type="text" id="f_url"
+                placeholder="https://res.cloudinary.com/..."
+                class="input input-sm w-full bg-base-200 border-base-content/15"
+                oninput="syncUrl()" onchange="syncUrl()" onblur="syncUrl()"/>
+              <p class="field-tip">Sau khi paste URL, bấm ra ngoài ô để xác nhận.</p>
+            </div>
+
+            <!-- Trạng thái -->
+            <div class="flex items-center justify-between bg-base-200 rounded-xl px-3 py-2.5">
+              <div>
+                <div class="text-sm font-semibold" id="status-lbl">Đang bán</div>
+                <div class="text-xs text-base-content/40">Hiển thị trên trang chủ</div>
+              </div>
+              <input type="checkbox" id="f_status" class="toggle toggle-primary toggle-sm" checked
+                onchange="document.getElementById('status-lbl').textContent=this.checked?'Đang bán':'Tạm ẩn'"/>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex gap-2 pt-1">
+              <button class="btn btn-ghost btn-sm" onclick="resetForm()">↺ Reset</button>
+              <button class="btn btn-primary btn-sm flex-1" id="save-btn" onclick="saveProduct()">
+                <span id="save-txt">💾 Lưu sản phẩm</span>
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ── TABLE ── -->
+      <div class="lg:col-span-2 space-y-4">
+        <div class="card bg-base-100 shadow-sm border border-base-content/8">
+          <div class="card-body p-4 flex-row flex-wrap items-center gap-3">
+            <span class="font-bold text-sm">Danh sách sản phẩm</span>
+            <span class="badge badge-soft badge-xs" id="list-count">0 món</span>
+            <div class="ms-auto flex flex-wrap gap-2">
+              <input type="search" id="srch" placeholder="🔍 Tìm..." oninput="renderTable()"
+                class="input input-sm bg-base-200 border-base-content/15 w-36"/>
+              <select id="flt-cat" class="select select-sm bg-base-200 border-base-content/15" onchange="renderTable()">
+                <option value="">Tất cả</option>
+                <option>Trà</option><option>Cà phê</option>
+                <option>Nước ép</option><option>Soda</option>
+                <option>Sinh tố</option><option>Khác</option>
+              </select>
+              <select id="flt-st" class="select select-sm bg-base-200 border-base-content/15" onchange="renderTable()">
+                <option value="">Tất cả</option>
+                <option value="active">Đang bán</option>
+                <option value="hidden">Tạm ẩn</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card bg-base-100 shadow-sm border border-base-content/8 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="table table-sm">
+              <thead class="bg-base-200 text-xs text-base-content/50 uppercase">
+                <tr>
+                  <th>#</th><th>Ảnh</th><th>Tên</th>
+                  <th>Danh mục</th><th>Giá</th><th>Trạng thái</th>
+                  <th class="text-right pr-4">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="product-list">
+                <tr><td colspan="7" class="text-center py-10 text-base-content/40">
+                  <div class="loading loading-spinner loading-md"></div>
+                  <div class="text-sm mt-2">Đang tải...</div>
+                </td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Toast -->
+<div id="toast">
+  <div class="alert shadow-lg text-sm" id="toast-inner">
+    <span id="toast-msg"></span>
+  </div>
+</div>
+
+<!-- Confirm dialog -->
+<dialog id="dlg" class="modal">
+  <div class="modal-box max-w-sm">
+    <h3 class="font-bold text-base" id="dlg-title">Xác nhận</h3>
+    <p class="py-3 text-sm text-base-content/70" id="dlg-body"></p>
+    <div class="modal-action gap-2">
+      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('dlg').close()">Hủy</button>
+      <button class="btn btn-error btn-sm" id="dlg-ok">Xóa</button>
+    </div>
+  </div>
+  <form method="dialog" class="modal-backdrop"><button>close</button></form>
+</dialog>
+
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+<script src="assets/dist/libs/flyonui/flyonui.js"></script>
+<script src="assets/dist/js/main.js"></script>
+
+<script>
+/* ══ FIREBASE ══ */
+if (!firebase.apps.length) {
+  firebase.initializeApp({
+    apiKey:"AIzaSyDr3bAi5rti1YeVJvcB394bU7024itxZcA",
+    authDomain:"spckmindx-a1852.firebaseapp.com",
+    projectId:"spckmindx-a1852",
+    storageBucket:"spckmindx-a1852.firebasestorage.app",
+    messagingSenderId:"659733974298",
+    appId:"1:659733974298:web:fc429f64de7bb3c2ad30a3"
+  });
+}
+var db = firebase.firestore();
+
+/* ══ STATE ══ */
+var products  = [];
+var editingId = null;
+
+/* ══ CLOUDINARY CONFIG — đọc từ localStorage ══ */
+function getCloudName()   { return localStorage.getItem("dd_cloud_name")   || ""; }
+function getUploadPreset(){ return localStorage.getItem("dd_upload_preset") || ""; }
+
+function saveCloudConfig() {
+  var name   = document.getElementById("cfg-cloud").value.trim();
+  var preset = document.getElementById("cfg-preset").value.trim();
+  if (!name || !preset) { showToast("Nhập đủ Cloud Name và Upload Preset!", "warn"); return; }
+  localStorage.setItem("dd_cloud_name",   name);
+  localStorage.setItem("dd_upload_preset", preset);
+  updateCloudBox();
+  showToast("✅ Đã lưu cấu hình Cloudinary!");
+}
+
+function updateCloudBox() {
+  var name   = getCloudName();
+  var preset = getUploadPreset();
+  var box    = document.getElementById("cloudBox");
+  if (name && preset) {
+    box.className   = "cloud-cfg ok";
+    box.querySelector(".cfg-title").textContent = "✅ Cloudinary đã cấu hình: " + name;
+    document.getElementById("cfg-cloud").value  = name;
+    document.getElementById("cfg-preset").value = preset;
+  }
+}
+
+/* ══ SIDEBAR ══ */
+function openSidebar()  { document.getElementById('sidebar').classList.add('open');   document.getElementById('overlay').classList.add('open');   }
+function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); }
+
+/* ══ TOAST ══ */
+function showToast(msg, type) {
+  type = type || "success";
+  var box=document.getElementById("toast"), inn=document.getElementById("toast-inner"), txt=document.getElementById("toast-msg");
+  var map={success:"alert-success",error:"alert-error",warn:"alert-warning",info:"alert-info"};
+  inn.className="alert shadow-lg text-sm alert-soft "+(map[type]||"");
+  txt.textContent=msg; box.style.display="block";
+  clearTimeout(box._t); box._t=setTimeout(function(){box.style.display="none";},4000);
+}
+
+/* ══ URL SYNC — đọc trực tiếp từ input field ══ */
+function syncUrl() {
+  var url = document.getElementById("f_url").value.trim();
+  setPreview(url);
+}
+
+function setPreview(url) {
+  var el = document.getElementById("img-preview");
+  if (url) { el.src = url; el.classList.add("show"); }
+  else     { el.src = ""; el.classList.remove("show"); }
+}
+
+/* ══ CLOUDINARY UPLOAD ══ */
+document.addEventListener("DOMContentLoaded", function(){
+  updateCloudBox();
+
+  document.getElementById("f_file").addEventListener("change", function(){
+    if (this.files[0]) uploadToCloudinary(this.files[0]);
+  });
+
+  var zone = document.querySelector("label[for='f_file']");
+  zone.addEventListener("dragover",  function(e){ e.preventDefault(); zone.classList.add("border-primary"); });
+  zone.addEventListener("dragleave", function(){  zone.classList.remove("border-primary"); });
+  zone.addEventListener("drop", function(e){
+    e.preventDefault(); zone.classList.remove("border-primary");
+    var f=e.dataTransfer.files[0]; if(f) uploadToCloudinary(f);
+  });
+
+  loadProducts();
+});
+
+function uploadToCloudinary(file) {
+  var cloudName   = getCloudName();
+  var uploadPreset = getUploadPreset();
+
+  if (!cloudName || !uploadPreset) {
+    showToast("Chưa cấu hình Cloudinary! Điền Cloud Name & Preset ở trên.", "warn");
+    return;
+  }
+  if (file.size > 5 * 1024 * 1024) { showToast("Ảnh quá 5MB!", "error"); return; }
+
+  var pw  = document.getElementById("upload-progress");
+  var bar = document.getElementById("prog-bar");
+  var pct = document.getElementById("prog-pct");
+  var lbl = document.getElementById("prog-label");
+  var btn = document.getElementById("save-btn");
+
+  pw.style.display = "block";
+  bar.value = 0; pct.textContent = "0%";
+  lbl.textContent = "Đang upload lên Cloudinary...";
+  btn.disabled = true;
+
+  var fd = new FormData();
+  fd.append("file",           file);
+  fd.append("upload_preset",  uploadPreset);
+
+  var p = 0;
+  var tick = setInterval(function(){ p = Math.min(p+5, 85); bar.value=p; pct.textContent=p+"%"; }, 100);
+
+  fetch("https://api.cloudinary.com/v1_1/" + cloudName + "/image/upload", { method:"POST", body:fd })
+    .then(function(r){ clearInterval(tick); if(!r.ok) throw new Error("Upload lỗi ("+r.status+")"); return r.json(); })
+    .then(function(data) {
+      bar.value = 100; pct.textContent = "100%";
+      lbl.textContent = "Upload thành công!";
+      // ✅ Gán URL vào input field VÀ update preview
+      document.getElementById("f_url").value = data.secure_url;
+      setPreview(data.secure_url);
+      showToast("✅ Upload ảnh thành công!");
+      console.log("Cloudinary URL:", data.secure_url);
+    })
+    .catch(function(err) {
+      clearInterval(tick);
+      showToast("❌ " + err.message, "error");
+      console.error("Upload error:", err);
+    })
+    .finally(function() {
+      setTimeout(function(){ pw.style.display="none"; bar.value=0; }, 800);
+      btn.disabled = false;
+    });
+}
+
+/* ══ LOAD PRODUCTS ══ */
+function loadProducts() {
+  db.collection("products").orderBy("createdAt","desc")
+    .onSnapshot(
+      function(snap) {
+        products = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); });
+        renderTable(); updateStats();
+      },
+      function(err) {
+        console.warn("onSnapshot fallback:", err.message);
+        db.collection("products").get().then(function(snap){
+          products = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); });
+          renderTable(); updateStats();
+        });
+      }
+    );
+}
+
+function updateStats() {
+  var a = products.filter(function(p){ return p.status !== "hidden"; }).length;
+  document.getElementById("stat-active").textContent = a;
+  document.getElementById("stat-hidden").textContent = products.length - a;
+}
+
+/* ══ RENDER TABLE ══ */
+function renderTable() {
+  var q = (document.getElementById("srch").value || "").toLowerCase();
+  var c = document.getElementById("flt-cat").value || "";
+  var s = document.getElementById("flt-st").value  || "";
+  var list = products.filter(function(p){
+    return (!q || (p.name||"").toLowerCase().includes(q))
+        && (!c || p.category === c)
+        && (!s || (s==="hidden" ? p.status==="hidden" : p.status!=="hidden"));
+  });
+
+  document.getElementById("list-count").textContent = list.length + " món";
+  var tbody = document.getElementById("product-list");
+
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="text-center py-12 text-base-content/40">'
+      + '<div class="text-3xl mb-2">📭</div><div class="text-sm">Không có sản phẩm nào</div></td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = list.map(function(p, i) {
+    var active  = p.status !== "hidden";
+    var price   = Number(p.price||0).toLocaleString("vi-VN");
+    var isEdit  = editingId === p.id;
+    var hasImg  = p.imageUrl && p.imageUrl.trim() !== "";
+
+    return '<tr class="'+(isEdit?"bg-warning/10":"")+" hover:bg-base-200/50 transition-colors"+'">'+
+      '<td class="text-xs text-base-content/30 font-mono">'+(i+1)+'</td>'+
+      '<td>'+(hasImg
+        ? '<img src="'+p.imageUrl+'" class="prod-thumb" alt="'+p.name+'" onerror="this.src=\'\';this.style.display=\'none\'">'
+        : '<div class="prod-thumb flex items-center justify-center text-lg bg-base-200">🥤</div>')+'</td>'+
+      '<td>'+
+        '<div class="font-semibold text-sm">'+(p.name||"—")+'</div>'+
+        (hasImg
+          ? '<div class="text-xs text-success/70 mt-0.5">✓ Có ảnh</div>'
+          : '<div class="text-xs text-warning/70 mt-0.5">⚠ Chưa có ảnh</div>')
+        +'</td>'+
+      '<td><span class="badge badge-soft badge-primary badge-xs">'+(p.category||"—")+'</span></td>'+
+      '<td class="font-bold text-sm text-success">'+price+'đ</td>'+
+      '<td><span class="badge badge-xs badge-soft '+(active?"badge-success":"badge-error")+'">'+(active?"🟢 Đang bán":"🔴 Tạm ẩn")+'</span></td>'+
+      '<td><div class="flex items-center justify-end gap-1 pr-2">'+
+        '<button class="btn btn-ghost btn-xs" title="'+(active?"Ẩn":"Hiện")+'" onclick="toggleStatus(\''+p.id+'\',\''+(p.status||"active")+'\')">'+( active?"🙈":"👁")+'</button>'+
+        '<button class="btn btn-ghost btn-xs" title="Sửa" onclick="startEdit(\''+p.id+'\')">✏️</button>'+
+        '<button class="btn btn-ghost btn-xs" title="Xóa" onclick="confirmDelete(\''+p.id+'\',\''+(p.name||"").replace(/'/g,"\\'")+'\')">🗑️</button>'+
+      '</div></td></tr>';
+  }).join("");
+}
+
+/* ══ SAVE — đọc imageUrl trực tiếp từ DOM ══ */
+function saveProduct() {
+  var name  = document.getElementById("f_name").value.trim();
+  var price = parseInt(document.getElementById("f_price").value) || 0;
+  if (!name)  { showToast("Nhập tên sản phẩm!", "warn");  return; }
+  if (!price) { showToast("Nhập giá sản phẩm!", "warn"); return; }
+
+  // ✅ Đọc imageUrl TRỰC TIẾP từ input field — không dùng biến JS trung gian
+  var imageUrl = document.getElementById("f_url").value.trim();
+
+  var data = {
+    name:         name,
+    price:        price,
+    category:     document.getElementById("f_cat").value,
+    description:  document.getElementById("f_desc").value.trim(),
+    status:       document.getElementById("f_status").checked ? "active" : "hidden",
+    imageUrl:     imageUrl,   // ← đọc từ DOM
+    ingredients:  document.getElementById("f_ingredients").value.trim(),
+    highlights:   document.getElementById("f_highlights").value.trim()
+  };
+
+  console.log("Saving product with imageUrl:", data.imageUrl); // debug
+
+  var btn = document.getElementById("save-btn");
+  var txt = document.getElementById("save-txt");
+  btn.disabled = true; txt.textContent = "⏳ Đang lưu...";
+
+  var done = function(){ btn.disabled=false; txt.textContent=editingId?"💾 Cập nhật":"💾 Lưu sản phẩm"; };
+
+  if (editingId) {
+    db.collection("products").doc(editingId).update(data)
+      .then(function(){ showToast("✅ Đã cập nhật!"); resetForm(); })
+      .catch(function(e){ showToast(e.message,"error"); done(); });
+  } else {
+    db.collection("products").add(Object.assign({}, data, {
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    }))
+      .then(function(){ showToast("✅ Đã thêm sản phẩm!"); resetForm(); })
+      .catch(function(e){ showToast(e.message,"error"); done(); });
+  }
+}
+
+/* ══ EDIT ══ */
+function startEdit(id) {
+  var p = products.find(function(x){ return x.id===id; });
+  if (!p) return;
+  editingId = id;
+
+  document.getElementById("f_name").value        = p.name        || "";
+  document.getElementById("f_price").value       = p.price       || "";
+  document.getElementById("f_cat").value         = p.category    || "Trà";
+  document.getElementById("f_desc").value        = p.description || "";
+  document.getElementById("f_ingredients").value = p.ingredients || "";
+  document.getElementById("f_highlights").value  = p.highlights  || "";
+  document.getElementById("f_status").checked    = p.status !== "hidden";
+  document.getElementById("status-lbl").textContent = p.status !== "hidden" ? "Đang bán" : "Tạm ẩn";
+
+  // ✅ Set URL field trực tiếp
+  document.getElementById("f_url").value = p.imageUrl || "";
+  setPreview(p.imageUrl || "");
+
+  document.getElementById("form-title").textContent = "Chỉnh sửa sản phẩm";
+  document.getElementById("form-badge").textContent  = "Đang sửa";
+  document.getElementById("form-badge").className    = "badge badge-warning badge-soft badge-xs";
+  document.getElementById("save-txt").textContent    = "💾 Cập nhật";
+
+  window.scrollTo({top:0, behavior:"smooth"});
+  renderTable();
+}
+
+/* ══ RESET ══ */
+function resetForm() {
+  editingId = null;
+  ["f_name","f_desc","f_url","f_ingredients","f_highlights"].forEach(function(id){
+    var el = document.getElementById(id); if(el) el.value = "";
+  });
+  document.getElementById("f_price").value  = "";
+  document.getElementById("f_cat").value    = "Trà";
+  document.getElementById("f_status").checked = true;
+  document.getElementById("status-lbl").textContent = "Đang bán";
+  setPreview("");
+  document.getElementById("f_file").value  = "";
+  document.getElementById("form-title").textContent = "Thêm sản phẩm mới";
+  document.getElementById("form-badge").textContent  = "Mới";
+  document.getElementById("form-badge").className    = "badge badge-success badge-soft badge-xs";
+  document.getElementById("save-txt").textContent    = "💾 Lưu sản phẩm";
+  document.getElementById("save-btn").disabled       = false;
+  renderTable();
+}
+
+/* ══ TOGGLE STATUS ══ */
+function toggleStatus(id, cur) {
+  var next = cur==="hidden" ? "active" : "hidden";
+  db.collection("products").doc(id).update({status: next})
+    .then(function(){ showToast(next==="active"?"👁 Đã hiện":"🙈 Đã ẩn"); })
+    .catch(function(e){ showToast(e.message,"error"); });
+}
+
+/* ══ DELETE ══ */
+function confirmDelete(id, name) {
+  if (!confirm('Xóa "'+name+'"?\nHành động không thể hoàn tác.')) return;
+  db.collection("products").doc(id).delete()
+    .then(function(){
+      products = products.filter(function(p){ return p.id !== id; });
+      if (editingId === id) resetForm();
+      else { renderTable(); updateStats(); }
+      showToast("🗑️ Đã xóa sản phẩm!");
+    })
+    .catch(function(e){ showToast(e.message,"error"); });
+}
+</script>
+</body>
+</html>

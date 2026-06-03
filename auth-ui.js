@@ -54,22 +54,29 @@ function renderLoggedIn(slot, user) {
              referrerpolicy="no-referrer"
              onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" />
       </summary>
-      <div class="auth-dropdown" role="menu">
-        <div class="auth-dropdown-header">
-          <img class="auth-avatar auth-avatar-sm" src="${escapeHtml(photo)}" alt=""
-               referrerpolicy="no-referrer"
-               onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" />
-          <div class="auth-dropdown-info">
-            <div class="auth-dropdown-name">${name}</div>
-            ${email ? `<div class="auth-dropdown-email">${email}</div>` : ""}
+        <div class="auth-dropdown" role="menu">
+          <div class="auth-dropdown-header">
+            <img class="auth-avatar auth-avatar-sm" src="${escapeHtml(photo)}" alt=""
+                referrerpolicy="no-referrer"
+                onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" />
+            <div class="auth-dropdown-info">
+              <div class="auth-dropdown-name">${name}</div>
+              ${email ? `<div class="auth-dropdown-email">${email}</div>` : ""}
+            </div>
           </div>
+          <button type="button" class="auth-dropdown-item" id="authLogoutBtn" role="menuitem">
+            <span class="icon-[tabler--logout] size-4"></span>
+            <span>Đăng xuất</span>
+          </button>
+          <a href="admin.html" class="auth-dropdown-item" style="text-decoration:none;color:inherit;">
+  <span></span>
+  <span>        Trang Admin</span>
+</a>
+<hr style="border:none;border-top:1px solid rgba(0,0,0,0.06);margin:4px 0">
+<button class="auth-dropdown-item" onclick="signOut()">
+
         </div>
-        <button type="button" class="auth-dropdown-item" id="authLogoutBtn" role="menuitem">
-          <span class="icon-[tabler--logout] size-4"></span>
-          <span>Đăng xuất</span>
-        </button>
-      </div>
-    </details>
+      </details>
   `;
 
   const details = slot.querySelector("details.auth-menu");

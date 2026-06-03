@@ -168,7 +168,36 @@
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-storage-compat.js"></script>
 </head>
+<script>
+  // DEBUG — xóa sau khi fix xong
+  document.addEventListener("DOMContentLoaded", async () => {
 
+    // Bước 1: list-card có tồn tại không?
+    const container = document.getElementById("list-card");
+    console.log("1. list-card:", container ? "✅ Tìm thấy" : "❌ KHÔNG TÌM THẤY — sai id");
+
+    // Bước 2: db có sẵn không?
+    console.log("2. db:", typeof db !== "undefined" ? "✅ Có" : "❌ KHÔNG CÓ — Firebase chưa init");
+    if (typeof db === "undefined") return;
+
+    // Bước 3: Đọc thẳng collection không filter gì cả
+    try {
+      const snap = await db.collection("products").get();
+      console.log("3. collection 'products':", snap.size, "documents");
+      snap.forEach(d => console.log("   →", d.id, d.data()));
+    } catch(e) {
+      console.log("3. ❌ Lỗi đọc 'products':", e.message);
+    }
+
+    // Bước 4: Thử collection "sanPham" (tên cũ)
+    try {
+      const snap2 = await db.collection("sanPham").get();
+      console.log("4. collection 'sanPham':", snap2.size, "documents");
+    } catch(e) {
+      console.log("4. ❌ Lỗi đọc 'sanPham':", e.message);
+    }
+  });
+</script>
 <body>
   <!-- Layout wrapper -->
   <!-- Content -->
@@ -858,6 +887,7 @@
               data-carousel='{ "loadingClasses": "opacity-0",  "slidesQty": { "xs": 1, "md": 2, "lg": 3 } }'
               class="relative w-full">
               <div class="flex gap-1">
+                
                 <!-- Previous Slide -->
                 <button
                   class="btn btn-circle carousel-prev btn-outline btn-primary hover:bg-primary relative hover:text-white max-md:hidden"
@@ -1083,7 +1113,144 @@
   <script src="assets/dist/js/main.js"></script>
 
   <!-- Page JS -->
-  <script src="assets/dist/js/landing-page-free.js"></script>
+  <!-- ① Firebase SDK — phải trước mọi thứ dùng firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+
+<!-- ② Khởi tạo + load sản phẩm — tất cả inline, không file ngoài -->
+<script>
+  /* Init Firebase */
+  if (!firebase.apps.length) {
+    firebase.initializeApp({
+      apiKey:            "AIzaSyDr3bAi5rti1YeVJvcB394bU7024itxZcA",
+      authDomain:        "spckmindx-a1852.firebaseapp.com",
+      projectId:         "spckmindx-a1852",
+      storageBucket:     "spckmindx-a1852.firebasestorage.app",
+      messagingSenderId: "659733974298",
+      appId:             "1:659733974298:web:fc429f64de7bb3c2ad30a3"
+    });
+  }
+  const db = firebase.firestore();
+
+  /* Icon theo danh mục */
+/* product.js — tải sản phẩm từ Firestore, click → product-detail.html?id=... */
+
+/* product.js */
+var catIcon = {"Trà":"🍵","Cà phê":"☕","Nước ép":"🍊","Soda":"🫧","Sinh tố":"🥤","Khác":"🧃"};
+
+function loadProducts() {
+  var container = document.getElementById("list-card");
+  if (!container) return;
+
+  container.innerHTML = [1,2,3].map(function(){
+    return '<div class="card card-border shadow-none animate-pulse">'
+      + '<div class="bg-base-200 h-48 rounded-t-xl"></div>'
+      + '<div class="card-body gap-3">'
+      + '<div class="bg-base-200 h-5 w-2/3 rounded"></div>'
+      + '<div class="bg-base-200 h-4 w-1/4 rounded"></div>'
+      + '</div></div>';
+  }).join("");
+
+  db.collection("products").get()
+    .then(function(snap) {
+      var list = [];
+      snap.forEach(function(doc) {
+        var d = doc.data();
+
+        // ✅ Debug: xem tất cả field của từng doc
+        console.log("Doc:", doc.id, "| name:", d.name, "| imageUrl:", d.imageUrl, "| status:", d.status);
+
+        if (d.status !== "hidden") {
+          list.push({
+            id:          doc.id,
+            name:        d.name        || "",
+            price:       Number(d.price)  || 0,
+            imageUrl:    d.imageUrl    || "",   // ← đọc đúng tên field
+            category:    d.category    || "Khác",
+            description: d.description || ""
+          });
+        }
+      });
+
+      if (list.length === 0) {
+        container.innerHTML = '<div class="col-span-3 text-center py-16 text-base-content/40">'
+          + '<div class="text-5xl mb-3">🥤</div><p>Chưa có sản phẩm nào</p></div>';
+        return;
+      }
+
+      var html = "";
+      list.forEach(function(p) {
+        var icon  = catIcon[p.category] || "🥤";
+        var price = p.price.toLocaleString("vi-VN");
+
+        // ✅ Dùng onerror để fallback sang icon nếu ảnh lỗi
+        var imgHtml = p.imageUrl
+          ? '<img src="' + p.imageUrl + '" alt="' + p.name + '"'
+            + ' style="width:100%;height:100%;object-fit:cover"'
+            + ' onerror="this.style.display=\'none\';this.nextSibling.style.display=\'flex\'">'
+            + '<div style="display:none;width:100%;height:100%;align-items:center;justify-content:center;font-size:4rem">' + icon + '</div>'
+          : '<div style="display:flex;width:100%;height:100%;align-items:center;justify-content:center;font-size:4rem">' + icon + '</div>';
+
+        html += '<div class="card card-border shadow-none hover:border-primary'
+          + ' transition-all duration-300 hover:-translate-y-1 hover:shadow-md cursor-pointer"'
+          + ' data-id="' + p.id + '">'
+          + '<figure class="bg-base-200 relative overflow-hidden" style="height:200px;">'
+          + imgHtml
+          + '<span class="badge badge-primary badge-sm absolute top-3 left-3 font-semibold">'
+          + (p.category || "Đồ uống") + '</span>'
+          + '</figure>'
+          + '<div class="card-body gap-2">'
+          + '<h5 class="card-title text-xl">' + p.name + '</h5>'
+          + '<p class="text-primary font-bold text-lg">' + price + 'đ</p>'
+          + '<p class="text-base-content/70 text-sm line-clamp-3">' + (p.description || "Hương vị tuyệt vời!") + '</p>'
+          + '<div class="card-actions mt-2">'
+          + '<a href="ThemGioHang.html" class="btn btn-primary btn-gradient btn-sm" data-no-nav="1">'
+          + 'Đặt ngay</a>'
+          + '</div></div></div>';
+      });
+
+      container.innerHTML = html;
+
+      // ✅ Gắn click qua event delegation
+      container.addEventListener("click", function(e) {
+        if (e.target.closest("[data-no-nav]")) return;
+        var card = e.target.closest("[data-id]");
+        if (!card) return;
+        var id = card.getAttribute("data-id");
+        console.log("→ Chuyển trang chi tiết, id:", id);
+        if (id && id !== "undefined") {
+          window.location.href = "product-detail.html?id=" + id;
+        }
+      });
+    })
+    .catch(function(err) {
+      console.error("loadProducts error:", err);
+      container.innerHTML = '<div class="col-span-3 text-center py-16">'
+        + '<p class="text-error">❌ ' + err.message + '</p></div>';
+    });
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", loadProducts);
+} else {
+  loadProducts();
+}
+document.addEventListener("DOMContentLoaded", function() {
+  // Đọc thẳng 1 doc để xem raw data
+  db.collection("products").get().then(function(snap) {
+    console.log("=== TOTAL DOCS:", snap.size);
+    snap.forEach(function(doc) {
+      var raw = doc.data();
+      // In toàn bộ raw data dưới dạng JSON
+      console.log("ID:", doc.id);
+      console.log("RAW JSON:", JSON.stringify(raw));
+      console.log("imageUrl value:", raw.imageUrl);
+      console.log("imageUrl type:", typeof raw.imageUrl);
+      console.log("---");
+    });
+  });
+});
+</script>
 
   <!-- Auth UI (login button / user dropdown) -->
   <script type="module" src="auth-ui.js"></script>

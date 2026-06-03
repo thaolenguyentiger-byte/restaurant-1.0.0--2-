@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Chi tiết sản phẩm – DrinkDeliver</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'DM Sans',sans-serif;background:#f4f7f0;min-height:100vh;color:#1a1a1a}
+
+    .topbar{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);border-bottom:1px solid rgba(46,125,50,.12);height:60px;display:flex;align-items:center;padding:0 24px}
+    .back-btn{display:flex;align-items:center;gap:6px;color:#2e7d32;text-decoration:none;font-weight:600;font-size:14px;padding:7px 18px;border:1.5px solid #2e7d32;border-radius:30px;transition:.2s}
+    .back-btn:hover{background:#2e7d32;color:white}
+    .logo{position:absolute;left:50%;transform:translateX(-50%);font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:#1a4a1a;text-decoration:none}
+
+    .page{max-width:980px;margin:0 auto;padding:80px 20px 60px}
+
+    /* SKELETON */
+    .sk-wrap{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:20px}
+    .sk{background:#dde;border-radius:12px;animation:pulse 1.2s infinite}
+    .sk-img{height:380px;border-radius:24px;background:#dde}
+    .sk-line{height:14px;margin:12px 0;background:#dde;border-radius:8px}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+    /* HERO */
+    .hero-card{background:white;border-radius:28px;overflow:hidden;box-shadow:0 20px 60px rgba(26,74,26,.09);display:grid;grid-template-columns:1fr 1fr;min-height:420px;animation:fadeUp .45s ease both;margin-bottom:28px}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+    .img-side{position:relative;background:#e8f5e9;min-height:360px;overflow:hidden}
+    .img-side img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+    .hero-card:hover .img-side img{transform:scale(1.04)}
+    .img-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:90px;background:linear-gradient(135deg,#e8f5e9,#fff)}
+    .cat-pill{position:absolute;top:16px;left:16px;z-index:2;background:rgba(255,255,255,.92);color:#2e7d32;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:5px 12px;border-radius:30px;border:1px solid rgba(46,125,50,.2)}
+
+    .info-side{padding:36px 32px;display:flex;flex-direction:column}
+    .product-name{font-family:'Playfair Display',serif;font-size:30px;font-weight:900;color:#1a4a1a;line-height:1.2;margin-bottom:8px}
+    .price-row{font-size:28px;font-weight:700;color:#43a047;margin-bottom:8px}
+    .rating-inline{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+    .stars-sm{letter-spacing:1px}
+    .rating-count{font-size:13px;color:#888}
+    .divider{height:1px;background:linear-gradient(90deg,#e8f5e9,transparent);margin:14px 0}
+    .lbl{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#888;margin-bottom:8px}
+    .desc-text{font-size:14px;color:#444;line-height:1.7;flex:1}
+
+    /* Nút đặt ngay (duy nhất còn lại) */
+    .btn-order{margin-top:24px;padding:14px;background:linear-gradient(135deg,#2e7d32,#43a047);color:white;border:none;border-radius:50px;font-size:15px;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;transition:.2s;width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
+    .btn-order:hover{filter:brightness(1.08);box-shadow:0 8px 24px rgba(46,125,50,.3);transform:translateY(-1px)}
+
+    /* SECTIONS */
+    .sections{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+    .section-card{background:white;border-radius:22px;padding:28px;box-shadow:0 4px 20px rgba(0,0,0,.06);animation:fadeUp .5s ease .1s both}
+    .section-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:#1a4a1a;margin-bottom:18px;display:flex;align-items:center;gap:8px}
+
+    /* THÀNH PHẦN */
+    .ingredient-list{list-style:none;display:flex;flex-direction:column;gap:10px}
+    .ingredient-item{display:flex;align-items:center;gap:10px;font-size:14px;color:#444;padding:8px 12px;background:#f4f7f0;border-radius:12px;border-left:3px solid #66bb6a}
+    .ing-icon{font-size:18px;flex-shrink:0}
+    .ing-empty{color:#bbb;font-size:13px;font-style:italic;padding:8px 0}
+
+    /* NỔI BẬT */
+    .highlight-list{list-style:none;display:flex;flex-direction:column;gap:10px}
+    .highlight-item{display:flex;align-items:flex-start;gap:10px;font-size:14px;color:#444;line-height:1.5}
+    .highlight-dot{width:22px;height:22px;border-radius:50%;background:#e8f5e9;border:2px solid #66bb6a;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+    .highlight-dot::after{content:'';width:8px;height:8px;border-radius:50%;background:#43a047;display:block}
+
+    /* REVIEWS */
+    .reviews-card{background:white;border-radius:22px;padding:28px;box-shadow:0 4px 20px rgba(0,0,0,.06);animation:fadeUp .5s ease .2s both;margin-bottom:20px}
+    .review-summary{display:flex;align-items:center;gap:24px;padding:20px;background:#f4f7f0;border-radius:16px;margin-bottom:20px}
+    .avg-num{font-family:'Playfair Display',serif;font-size:52px;font-weight:900;color:#2e7d32;line-height:1}
+    .avg-right{display:flex;flex-direction:column;gap:4px;flex:1}
+    .avg-stars{color:#f9a825;font-size:22px;letter-spacing:2px}
+    .avg-count{font-size:13px;color:#888}
+    .bar-row{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+    .bar-lbl{font-size:12px;color:#888;width:40px;text-align:right}
+    .bar-bg{flex:1;height:7px;background:#e8f5e9;border-radius:10px;overflow:hidden}
+    .bar-fill{height:100%;background:linear-gradient(90deg,#66bb6a,#43a047);border-radius:10px;transition:width .6s ease}
+
+    .review-item{padding:14px 0;border-bottom:1px dashed #e8f5e9}
+    .review-item:last-child{border:none}
+    .rev-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+    .rev-drink{font-weight:700;font-size:14px;color:#1a4a1a}
+    .rev-stars{color:#f9a825;font-size:14px}
+    .rev-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
+    .rev-tag{background:#e8f5e9;color:#2e7d32;font-size:11px;font-weight:600;padding:3px 9px;border-radius:10px}
+    .rev-text{font-size:13px;color:#555;line-height:1.5;font-style:italic}
+    .rev-time{font-size:11px;color:#bbb;margin-top:4px}
+    .no-reviews{text-align:center;color:#bbb;padding:24px 0;font-size:14px}
+
+    /* RELATED */
+    .related-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:#1a4a1a;margin-bottom:16px}
+    .related-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .related-card{background:white;border-radius:18px;overflow:hidden;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.06);transition:.25s;text-decoration:none;color:inherit;display:block;border:1.5px solid transparent}
+    .related-card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(46,125,50,.14);border-color:#a5d6a7}
+    .related-img{height:120px;background:#e8f5e9;overflow:hidden}
+    .related-img img{width:100%;height:100%;object-fit:cover}
+    .r-icon{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:40px}
+    .related-body{padding:12px 14px}
+    .related-name{font-weight:700;font-size:13px;color:#1a4a1a;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .related-price{font-size:12px;font-weight:600;color:#43a047}
+
+    .error-box{text-align:center;padding:80px 20px;color:#888}
+    .error-box .e-icon{font-size:56px;margin-bottom:16px}
+    .error-box h2{font-family:'Playfair Display',serif;color:#333;margin-bottom:8px}
+
+    @media(max-width:640px){
+      .hero-card,.sections{grid-template-columns:1fr}
+      .img-side{min-height:240px}
+      .info-side{padding:22px 18px}
+      .product-name{font-size:22px}
+      .related-grid{grid-template-columns:repeat(2,1fr)}
+      .sk-wrap{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <a href="javascript:history.back()" class="back-btn">← Quay lại</a>
+  <a href="index.html" class="logo">🥤 DrinkDeliver</a>
+</header>
+
+<div class="page">
+  <!-- SKELETON -->
+  <div id="skeleton" class="sk-wrap">
+    <div class="sk sk-img"></div>
+    <div style="padding-top:36px">
+      <div class="sk sk-line" style="width:70%;height:32px"></div>
+      <div class="sk sk-line" style="width:35%;height:24px"></div>
+      <div class="sk sk-line" style="width:90%"></div>
+      <div class="sk sk-line" style="width:80%"></div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="main-wrap" style="display:none">
+
+    <!-- HERO CARD -->
+    <div class="hero-card">
+      <div class="img-side">
+        <span class="cat-pill" id="d-cat"></span>
+        <div id="d-img-wrap" style="width:100%;height:100%"></div>
+      </div>
+      <div class="info-side">
+        <div class="product-name" id="d-name"></div>
+        <div class="price-row" id="d-price"></div>
+        <div class="rating-inline">
+          <span class="stars-sm" id="hero-stars" style="color:#f9a825;font-size:15px"></span>
+          <span class="rating-count" id="hero-count">Đang tải...</span>
+        </div>
+        <div class="divider"></div>
+        <div class="lbl">Mô tả</div>
+        <div class="desc-text" id="d-desc"></div>
+        <!-- CHỈ CÒN NÚT ĐẶT NGAY -->
+        <a href="ThemGioHang.html" class="btn-order">
+          🛒 Đặt ngay tại đây
+        </a>
+      </div>
+    </div>
+
+    <!-- THÀNH PHẦN + NỔI BẬT -->
+    <div class="sections">
+      <div class="section-card">
+        <div class="section-title"><span>🧪</span> Thành phần</div>
+        <ul class="ingredient-list" id="ingredient-list"></ul>
+      </div>
+      <div class="section-card">
+        <div class="section-title"><span>✨</span> Điều khiến nó nổi bật</div>
+        <ul class="highlight-list" id="highlight-list"></ul>
+      </div>
+    </div>
+
+ 
+
+
+  <!-- ERROR -->
+  <div id="error-box" class="error-box" style="display:none">
+    <div class="e-icon">😕</div>
+    <h2>Không tìm thấy sản phẩm</h2>
+    <p>Sản phẩm không tồn tại hoặc đã bị xóa.</p><br>
+    <a href="index.html" style="color:#2e7d32;font-weight:700">← Về trang chủ</a>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+<script>
+if (!firebase.apps.length) {
+  firebase.initializeApp({
+    apiKey:"AIzaSyDr3bAi5rti1YeVJvcB394bU7024itxZcA",
+    authDomain:"spckmindx-a1852.firebaseapp.com",
+    projectId:"spckmindx-a1852",
+    storageBucket:"spckmindx-a1852.firebasestorage.app",
+    messagingSenderId:"659733974298",
+    appId:"1:659733974298:web:fc429f64de7bb3c2ad30a3"
+  });
+}
+var db = firebase.firestore();
+var catIcon = {"Trà":"🍵","Cà phê":"☕","Nước ép":"🍊","Soda":"🫧","Sinh tố":"🥤","Khác":"🧃"};
+var currentProduct = null;
+
+function showError(){
+  document.getElementById("skeleton").style.display="none";
+  document.getElementById("main-wrap").style.display="none";
+  document.getElementById("error-box").style.display="block";
+}
+
+function getParam(k){ return new URLSearchParams(window.location.search).get(k); }
+var productId = getParam("id");
+console.log("ID:", productId);
+
+if (!productId || productId==="undefined" || productId==="null") {
+  showError();
+} else {
+  db.collection("products").doc(productId).get()
+    .then(function(doc){
+      if (!doc.exists){ showError(); return; }
+      var d = doc.data();
+      currentProduct = {
+        id: doc.id,
+        name: d.name||"Sản phẩm",
+        price: Number(d.price)||0,
+        imageUrl: d.imageUrl||"",
+        category: d.category||"Khác",
+        description: d.description||"Hương vị tuyệt vời!",
+        ingredients: d.ingredients||"",   // từ admin
+        highlights:  d.highlights||""    // từ admin
+      };
+      renderDetail(currentProduct);
+      loadReviews(currentProduct.name);
+      loadRelated(currentProduct);
+    })
+    .catch(function(e){ console.error(e); showError(); });
+}
+
+/* ── RENDER ── */
+function renderDetail(p){
+  document.title = p.name + " – DrinkDeliver";
+  document.getElementById("d-cat").textContent  = p.category;
+  document.getElementById("d-name").textContent = p.name;
+  document.getElementById("d-price").textContent= p.price.toLocaleString("vi-VN")+"đ";
+  document.getElementById("d-desc").textContent = p.description;
+
+  var wrap = document.getElementById("d-img-wrap");
+  if (p.imageUrl){
+    var img = document.createElement("img");
+    img.src=p.imageUrl; img.alt=p.name;
+    img.style.cssText="width:100%;height:100%;object-fit:cover;display:block";
+    img.onerror=function(){ wrap.innerHTML='<div class="img-placeholder">'+(catIcon[p.category]||"🥤")+'</div>'; };
+    wrap.appendChild(img);
+  } else {
+    wrap.innerHTML='<div class="img-placeholder">'+(catIcon[p.category]||"🥤")+'</div>';
+  }
+
+  /* ── Thành phần: mỗi dòng = 1 nguyên liệu ── */
+  var ingEl = document.getElementById("ingredient-list");
+  if (p.ingredients && p.ingredients.trim()) {
+    var lines = p.ingredients.split("\n").map(function(l){ return l.trim(); }).filter(Boolean);
+    ingEl.innerHTML = lines.map(function(l){
+      // Nếu dòng bắt đầu bằng emoji thì tách ra
+      var match = l.match(/^(\p{Emoji_Presentation}|\p{Extended_Pictographic})\s*(.+)$/u);
+      var icon = match ? match[1] : "🌿";
+      var text = match ? match[2] : l;
+      return '<li class="ingredient-item"><span class="ing-icon">'+icon+'</span>'+text+'</li>';
+    }).join("");
+  } else {
+    ingEl.innerHTML = '<p class="ing-empty">Chưa cập nhật thành phần.</p>';
+  }
+
+  /* ── Nổi bật: mỗi dòng = 1 điểm ── */
+  var hiEl = document.getElementById("highlight-list");
+  if (p.highlights && p.highlights.trim()){
+    var hlines = p.highlights.split("\n").map(function(l){ return l.trim(); }).filter(Boolean);
+    hiEl.innerHTML = hlines.map(function(h){
+      return '<li class="highlight-item"><div class="highlight-dot"></div><span>'+h+'</span></li>';
+    }).join("");
+  } else {
+    hiEl.innerHTML = '<p class="ing-empty">Chưa cập nhật điểm nổi bật.</p>';
+  }
+
+  document.getElementById("skeleton").style.display = "none";
+  document.getElementById("main-wrap").style.display = "block";
+}
+
+/* ── STARS ── */
+function stars(avg, size){
+  var html="", full=Math.floor(avg), half=(avg-full)>=.5?1:0, empty=5-full-half;
+  for(var i=0;i<full;i++)  html+='<span style="color:#f9a825;font-size:'+size+'px">★</span>';
+  if(half)                  html+='<span style="color:#f9a825;font-size:'+size+'px">✦</span>';
+  for(var i=0;i<empty;i++) html+='<span style="color:#ddd;font-size:'+size+'px">★</span>';
+  return html;
+}
+
+/* ── REVIEWS ── */
+function loadReviews(productName){
+  db.collection("danhGia").orderBy("timestamp","desc").get()
+    .then(function(snap){ processReviews(snap,productName); })
+    .catch(function(){
+      db.collection("danhGia").get()
+        .then(function(snap){ processReviews(snap,productName); })
+        .catch(function(){ document.getElementById("reviews-list").innerHTML='<div class="no-reviews">Chưa có đánh giá.</div>'; });
+    });
+}
+
+function processReviews(snap, productName){
+  var all=[], mine=[];
+  snap.forEach(function(doc){
+    var r=doc.data(); all.push(r);
+    if(r.drink===productName) mine.push(r);
+  });
+
+  if(all.length>0){
+    var avg=all.reduce(function(s,r){return s+(r.star||0);},0)/all.length;
+    document.getElementById("avg-num").textContent=avg.toFixed(1);
+    document.getElementById("avg-stars").innerHTML=stars(avg,20);
+    document.getElementById("avg-count").textContent=all.length+" đánh giá";
+    document.getElementById("hero-stars").innerHTML=stars(avg,15);
+    document.getElementById("hero-count").textContent=all.length+" đánh giá";
+
+    var counts=[0,0,0,0,0];
+    all.forEach(function(r){ if(r.star>=1&&r.star<=5) counts[r.star-1]++; });
+    var barHtml="";
+    for(var s=5;s>=1;s--){
+      var pct=Math.round(counts[s-1]/all.length*100);
+      barHtml+='<div class="bar-row">'
+        +'<span class="bar-lbl">'+s+'★</span>'
+        +'<div class="bar-bg"><div class="bar-fill" style="width:'+pct+'%"></div></div>'
+        +'</div>';
+    }
+    document.getElementById("bar-chart").innerHTML=barHtml;
+  } else {
+    document.getElementById("avg-num").textContent="—";
+    document.getElementById("avg-stars").innerHTML=stars(0,20);
+    document.getElementById("avg-count").textContent="Chưa có đánh giá";
+    document.getElementById("hero-stars").innerHTML=stars(0,15);
+    document.getElementById("hero-count").textContent="Chưa có đánh giá";
+  }
+
+  if(mine.length===0){
+    document.getElementById("reviews-list").innerHTML=
+      '<div class="no-reviews">Chưa có đánh giá nào cho <strong>'+productName+'</strong>.<br>'
+      +'<a href="danh-gia.html" style="color:#2e7d32;font-weight:600">Hãy là người đầu tiên đánh giá →</a></div>';
+    return;
+  }
+  document.getElementById("reviews-list").innerHTML=mine.map(function(r){
+    var tags=(r.feels||[]).map(function(f){ return '<span class="rev-tag">'+f+'</span>'; }).join("");
+    return '<div class="review-item">'
+      +'<div class="rev-top"><span class="rev-drink">'+r.drink+'</span>'
+      +'<span class="rev-stars">'+stars(r.star||0,13)+'</span></div>'
+      +(tags?'<div class="rev-tags">'+tags+'</div>':'')
+      +(r.text?'<div class="rev-text">"'+r.text+'"</div>':'')
+      +'<div class="rev-time">'+(r.thoiGian||"")+'</div></div>';
+  }).join("");
+}
+
+/* ── RELATED ── */
+function loadRelated(current){
+  db.collection("products").get().then(function(snap){
+    var others=[];
+    snap.forEach(function(doc){
+      var d=doc.data();
+      if(doc.id!==current.id&&d.status!=="hidden")
+        others.push({id:doc.id,name:d.name||"",price:Number(d.price)||0,imageUrl:d.imageUrl||"",category:d.category||"Khác"});
+    });
+    others.sort(function(){return Math.random()-.5;});
+    var picks=others.slice(0,3);
+    if(!picks.length) return;
+    document.getElementById("related-grid").innerHTML=picks.map(function(p){
+      var imgHtml=p.imageUrl
+        ?'<img src="'+p.imageUrl+'" alt="'+p.name+'">'
+        :'<div class="r-icon">'+(catIcon[p.category]||"🥤")+'</div>';
+      return '<a class="related-card" href="product-detail.html?id='+p.id+'">'
+        +'<div class="related-img">'+imgHtml+'</div>'
+        +'<div class="related-body"><div class="related-name">'+p.name+'</div>'
+        +'<div class="related-price">'+p.price.toLocaleString("vi-VN")+'đ</div></div></a>';
+    }).join("");
+    document.getElementById("related-section").style.display="block";
+  }).catch(function(){});
+}
+</script>
+</body>
+</html>
